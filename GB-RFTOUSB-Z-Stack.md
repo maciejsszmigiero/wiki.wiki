@@ -22,6 +22,32 @@ Sometimes, dongle sellers add the necessary connector (together with a proper ad
 
 The freshly built firmware file has all its 6 configuration pages empty.
 
+### Using more than 22 devices in a network
+
+The built firmware will have a limit of 22 devices in the network.
+
+This limit is caused by static (compile-time) division of device RAM between stack, heap and global data structures,
+including the ones needed for bookkeeping for each network device.
+
+To increase the device limit:
+
+1. Increase *-DNWK_MAX_DEVICE_LIST=* in *Projects\zstack\Tools\CC2530DB\f8wConfig.cfg* to the desired value,
+
+1. Start a project rebuild,
+
+1. The rebuild process will terminate with an error due to insufficient device RAM (*XDATA*).
+   The message, however, will also include information how many more bytes are needed. Take a note of this value.
+
+1. Adjust *-DMAXMEMHEAP=* in the same file to **decrease** the heap by the required number of bytes,
+   Alternatively, the stack *XDATA* size can allegedly be reduced to 0x300 bytes in the project options.
+
+   For more RAM optimizing strategies please refer to TI's *Optimizing CC2530 Z-Stack 3.0.2 Flash and RAM* (SWRA635) white paper available [here](https://www.ti.com/lit/wp/swra635/swra635.pdf).
+
+Please note that reducing heap and / or stack size may have detrimental effect on device stability as the minimum required (or safe) values aren't really known
+and running out of heap or stack will likely cause sudden device crashes or lockups.
+
+The default value of *MAXMEMHEAP* is only slightly reduced from the stack default.
+
 ## <a name="flashing"></a>Flashing
 
 Use [cc-tool](https://github.com/dashesy/cc-tool) or TI [SmartRF Flash Programmer](https://www.ti.com/tool/flash-programmer) (not tested).
@@ -75,8 +101,8 @@ And then try flashing such raw file instead.
 1. When the device starts again (a startup notification will appear in Z-Tool's log window)
    start the ZigBee stack on it using *ZDO* -> *ZDO_STARTUP_FROM_APP* command (start delay parameter doesn't matter),
 
-1. After few seconds, a concentrator device should reach its normal operational state 0x9 after selecting
-the best channel for the new network, while a router should reach its normal operational state 0x7 upon
+1. After few seconds, a concentrator device should reach its normal operational state 0x9 after generating a new network key and
+selecting the best radio channel for the new network, while a router should reach its normal operational state 0x7 upon
 successfully joining an existing network.
 
    The current device state can be queried using *Util* -> *UTIL_GET_DEVICE_INFO* command.
