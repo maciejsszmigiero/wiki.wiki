@@ -169,3 +169,10 @@ Neither operation has been tested, however.
 It seems that after a router device with this firmware leaves its network it switches into some strange concentrator mode
 and even setting configuration parameters to default values doesn't allow it to leave this mode.
 In such case, to make it behave normally again reflash it with a plain firmware (that has its configuration pages empty).
+
+## Known issues
+
+* Upon receiving a *Rejoin* NWK request from a network node the coordinator firmware issues a *ZDO_LEAVE_IND* notification with *Rejoin* parameter
+  set to false, then a *ZDO_END_DEVICE_ANNCE_IND* notification with the same short address.
+
+  That is, the coordinator behaviour is the same as if the child node left the network, then joined it again, while keeping the same short address in the process.
